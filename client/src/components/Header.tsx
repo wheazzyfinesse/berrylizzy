@@ -4,7 +4,9 @@ import { clearCart, selectCartCount } from "@/redux/features/slices/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { View, Text, TouchableOpacity, Image, Alert } from "react-native";
+import MenuModal from "./MenuModal";
 
 const Header = ({
 	title,
@@ -17,6 +19,8 @@ const Header = ({
 	const router = useRouter();
 	const cartcount = useAppSelector(selectCartCount);
 	const dispatch = useAppDispatch();
+	const [menuVisible, setMenuVisible] = useState(false);
+
 	const handleClearCart = () => {
 		Alert.alert(
 			"Clear Cart",
@@ -46,7 +50,10 @@ const Header = ({
 				)}
 
 				{showMenu && (
-					<TouchableOpacity className="mr-3">
+					<TouchableOpacity
+						className="mr-3"
+						onPress={() => setMenuVisible(true)}
+					>
 						<Ionicons name="menu-outline" size={28} color={COLORS.primary} />
 					</TouchableOpacity>
 				)}
@@ -105,6 +112,11 @@ const Header = ({
 					</TouchableOpacity>
 				)}
 			</View>
+
+			<MenuModal
+				menuVisible={menuVisible}
+				closeMenu={() => setMenuVisible(false)}
+			/>
 		</View>
 	);
 };

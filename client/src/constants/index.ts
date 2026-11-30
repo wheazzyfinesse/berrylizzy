@@ -29,7 +29,38 @@ export const PROFILE_MENU = [
 	{ id: 4, title: "My Reviews", icon: "star-outline", route: "/reviews" },
 	{ id: 5, title: "Settings", icon: "settings-outline", route: "/settings" },
 ];
-
+export const HOME_MENU = [
+	{
+		id: 1,
+		title: "My Orders",
+		route: "/orders",
+	},
+	{
+		id: 2,
+		title: "Shipping & Returns",
+		route: "/shipping-returns",
+	},
+	{
+		id: 3,
+		title: "Contact Us",
+		route: "/contact",
+	},
+	{
+		id: 4,
+		title: "FAQs",
+		route: "/faqs",
+	},
+	{
+		id: 5,
+		title: "About Berrylizzy",
+		route: "/about",
+	},
+	{
+		id: 6,
+		title: "Settings",
+		route: "/settings",
+	},
+] as const;
 export const getStatusColor = (status: string) => {
 	switch (status) {
 		case "placed":

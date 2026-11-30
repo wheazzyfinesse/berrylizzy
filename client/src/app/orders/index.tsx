@@ -131,6 +131,7 @@ export default function Orders() {
 	);
 
 	if (isError) return <Error message="Unable to load your orders" />;
+	if (isError) return <Error message="Unable to load your orders" />;
 	if (isLoading) return <Loading />;
 	return (
 		<SafeAreaView className="flex-1 bg-surface" edges={["top"]}>

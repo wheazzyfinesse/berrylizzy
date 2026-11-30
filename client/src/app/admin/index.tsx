@@ -48,7 +48,6 @@ export default function AdminDashboard() {
 		],
 		[stats],
 	);
-	console.log(stats);
 	if (isLoading) return <Loading />;
 
 	if (isError && !stats) {

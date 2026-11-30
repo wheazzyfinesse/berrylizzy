@@ -8,6 +8,11 @@ export type AddressType = "Home" | "Office" | "Work" | "Other";
 
 export const addressTypes: AddressType[] = ["Home", "Work", "Other"];
 
+export type MenuModalProps = {
+	menuVisible: boolean;
+	closeMenu: () => void;
+};
+
 export type UserRole = "user" | "admin";
 
 export type EmailPreferences = {
