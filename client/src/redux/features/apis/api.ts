@@ -11,10 +11,12 @@ import { getClerkInstance } from "@clerk/expo";
 import { Platform } from "react-native";
 
 export const USE_DUMMY = false;
+
 // export const API_URL = "https://berrylizzy.vercel.app/api";
+
 export const API_URL = Platform.select({
-	android: process.env.EXPO_PUBLIC_API_URL,
-	ios: process.env.EXPO_PUBLIC_API_URL,
+	android: process.env.EXPO_PUBLIC_API_URL_ANDROID,
+	ios: process.env.EXPO_PUBLIC_API_URL_IOS,
 	default: process.env.DEFAULT_API_URL,
 });
 
@@ -204,6 +206,14 @@ const baseQueryWithMock: BaseQueryFn<
 export const baseApi = createApi({
 	reducerPath: "api",
 	baseQuery: baseQueryWithMock,
-	tagTypes: ["Product", "Order", "User", "Address", "Wishlist", "Cart"],
+	tagTypes: [
+		"Product",
+		"Order",
+		"User",
+		"Address",
+		"Wishlist",
+		"Cart",
+		"Review",
+	],
 	endpoints: () => ({}),
 });

@@ -5,9 +5,11 @@ import Loading from "@/components/Loading";
 import ProductCard from "@/components/ProductCard";
 import { CATEGORIES } from "@/constants";
 import { BANNERS } from "@/constants/dummyData";
+import { EmailPreferences } from "@/constants/types";
 import { useGetProductsQuery } from "@/redux/features/apis/productApi";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useUser } from "@clerk/expo";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
 	Dimensions,
 	Image,
@@ -21,10 +23,23 @@ import { SafeAreaView } from "react-native-safe-area-context";
 const { width } = Dimensions.get("window");
 const Home = () => {
 	const router = useRouter();
+	const { user, isLoaded } = useUser();
+
 	const [activeBannerIndex, setActiveBannerIndex] = useState(0);
 	const categories = [{ id: "all", name: "All", icon: "grid" }, ...CATEGORIES];
+	const [marketingEmails, setMarketingEmails] = useState(false);
 	const { data, isLoading, error, refetch } = useGetProductsQuery();
 	const products = data?.products;
+
+	useFocusEffect(
+		useCallback(() => {
+			if (!isLoaded || !user) return;
+			const preferences = user?.unsafeMetadata?.emailPreferences as
+				EmailPreferences | undefined;
+
+			setMarketingEmails(preferences?.marketing ?? false);
+		}, [user?.unsafeMetadata, isLoaded, user]),
+	);
 
 	return (
 		<SafeAreaView className="flex-1" edges={["top"]}>
@@ -76,7 +91,7 @@ const Home = () => {
 							</View>
 						))}
 					</ScrollView>
-					{/* Paginatioin dots */}
+					{/* Pagination dots */}
 					<View className="flex-row justify-center mt-3 gap-2">
 						{BANNERS.map((_, index) => (
 							<View
@@ -106,7 +121,7 @@ const Home = () => {
 									router.push({
 										pathname: "/shop",
 										params: {
-											category: category.id === "all" ? "" : category.name,
+											category: category.id === "all" ? null : category.name,
 										},
 									})
 								}
@@ -141,19 +156,37 @@ const Home = () => {
 				</View>
 
 				{/* Newsletter CTA */}
-				<View className="bg-gray-100 p-6 rounded-2xl mb-20 items-center">
-					<Text className="text-2xl font-bold text-primary mb-2 text-center">
-						Join the Berrylizzy Family
-					</Text>
-					<Text className="text-secondary text-center mb-4">
-						Subscribe to our newsletter and get 10% off your first purchase.
-					</Text>
-					<TouchableOpacity className="bg-primary items-center w-4/5 rounded-full py-3">
-						<Text className="text-white font-medium text-base">
-							Subscribe Now
+				{marketingEmails ? (
+					<View className="bg-gray-100 p-6 rounded-2xl mb-20 items-center">
+						<Text className="text-2xl font-bold text-primary mb-2 text-center">
+							Thank you for joining the Berrylizzy Family Newsletter
 						</Text>
-					</TouchableOpacity>
-				</View>
+						<Text className="text-secondary text-center mb-4">
+							You will be notified of amazing discounts, offers, sales and when
+							coupons are available,
+						</Text>
+						<Text className="text-secondary text-center mb-4">
+							Keep shopping with us for your beautiful wears{" "}
+						</Text>
+					</View>
+				) : (
+					<View className="bg-gray-100 p-6 rounded-2xl mb-20 items-center">
+						<Text className="text-2xl font-bold text-primary mb-2 text-center">
+							Join the Berrylizzy Family
+						</Text>
+						<Text className="text-secondary text-center mb-4">
+							Subscribe to our newsletter and get 10% off your first purchase.
+						</Text>
+						<TouchableOpacity
+							onPress={() => router.push("/settings")}
+							className="bg-primary items-center w-4/5 rounded-full py-3"
+						>
+							<Text className="text-white font-medium text-base">
+								Subscribe Now
+							</Text>
+						</TouchableOpacity>
+					</View>
+				)}
 			</ScrollView>
 		</SafeAreaView>
 	);

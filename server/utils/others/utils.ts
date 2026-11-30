@@ -1,4 +1,5 @@
-import { validTypes } from "../../types/index.js";
+import { Types } from "mongoose";
+import { addressTypes } from "../../types/index.js";
 
 export const getAddressInput = (body: any) => ({
 	type: body?.type,
@@ -14,9 +15,12 @@ export const getAddressInput = (body: any) => ({
 export const hasRequiredAddressFields = (
 	data: ReturnType<typeof getAddressInput>,
 ) =>
-	validTypes.includes(data.type) &&
+	addressTypes.includes(data.type) &&
 	["street", "city", "state", "zipCode", "country", "phone"].every(
 		(key) =>
 			typeof data[key as keyof typeof data] === "string" &&
 			data[key as keyof typeof data]!.trim().length > 0,
 	);
+
+export const isValidId = (id: unknown): id is string =>
+	typeof id === "string" && Types.ObjectId.isValid(id);

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import mongoose, { Types } from "mongoose";
-import { validTypes } from "../../types/index.js";
+import { addressTypes } from "../../types/index.js";
 import Address from "../../models/addressses.js";
 
 const updateAddress = async (req: Request, res: Response) => {
@@ -15,7 +15,7 @@ const updateAddress = async (req: Request, res: Response) => {
 
 	const body = req.body ?? {};
 
-	if (body.type !== undefined && !validTypes.includes(body.type)) {
+	if (body.type !== undefined && !addressTypes.includes(body.type)) {
 		return res.status(400).json("Invalid address type");
 	}
 

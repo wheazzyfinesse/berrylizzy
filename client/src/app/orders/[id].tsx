@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { Image, ScrollView, Text, View } from "react-native";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { COLORS, formatRefundStatus, getRefundStatuscColor } from "@/constants";
@@ -10,15 +10,25 @@ import { useGetOrderQuery } from "@/redux/features/apis/orderApi";
 import Error from "@/components/Error";
 import { skipToken } from "@reduxjs/toolkit/query";
 import formatDate from "@/redux/lib/formatDate";
+import { useCallback } from "react";
 
-export default function OrderDetails() {
+const OrderDetails = () => {
 	const { id } = useLocalSearchParams();
 	const orderId = typeof id === "string" ? id : id?.[0];
 	const {
 		data: order,
 		isLoading,
 		isError,
+		refetch,
 	} = useGetOrderQuery(orderId ?? skipToken);
+
+	const router = useRouter();
+
+	useFocusEffect(
+		useCallback(() => {
+			void refetch();
+		}, [refetch]),
+	);
 
 	if (isLoading) {
 		return <Loading />;
@@ -111,34 +121,41 @@ export default function OrderDetails() {
 						const image = productData?.images?.[0];
 
 						return (
-							<View
+							<TouchableOpacity
 								key={index}
-								className={`flex-row ${index !== order.orderItems.length - 1 && "border-b border-gray-100 pb-4 mb-4"}`}
+								onPress={() => router.push(`/products/${item.productId._id}`)}
 							>
-								{image && (
-									<Image
-										source={{ uri: image }}
-										className="w-16 h-16 rounded-lg bg-gray-100"
-										resizeMode="contain"
-									/>
-								)}
-								<View className="flex-1 ml-3 justify-center">
-									<Text className="text-primary font-medium" numberOfLines={1}>
-										{item.productId.name}
-									</Text>
-									<Text className="text-secondary text-xs">
-										Size: {item.size}
-									</Text>
-									<View className="flex-row justify-between items-center mt-2">
-										<Text className="text-primary font-bold">
-											${item.price}
+								<View
+									className={`flex-row ${index !== order.orderItems.length - 1 && "border-b border-gray-100 pb-4 mb-4"}`}
+								>
+									{image && (
+										<Image
+											source={{ uri: image }}
+											className="w-16 h-16 rounded-lg bg-gray-100"
+											resizeMode="contain"
+										/>
+									)}
+									<View className="flex-1 ml-3 justify-center">
+										<Text
+											className="text-primary font-medium"
+											numberOfLines={1}
+										>
+											{item.productId.name}
 										</Text>
 										<Text className="text-secondary text-xs">
-											Qty: {item.quantity}
+											Size: {item.size}
 										</Text>
+										<View className="flex-row justify-between items-center mt-2">
+											<Text className="text-primary font-bold">
+												${item.price}
+											</Text>
+											<Text className="text-secondary text-xs">
+												Qty: {item.quantity}
+											</Text>
+										</View>
 									</View>
 								</View>
-							</View>
+							</TouchableOpacity>
 						);
 					})}
 				</View>
@@ -246,4 +263,5 @@ export default function OrderDetails() {
 			</ScrollView>
 		</SafeAreaView>
 	);
-}
+};
+export default OrderDetails;

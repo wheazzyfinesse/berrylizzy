@@ -1,5 +1,6 @@
 import Error from "@/components/Error";
 import Loading from "@/components/Loading";
+import ReviewSection from "@/components/ReviewSection";
 import { COLORS } from "@/constants";
 import { useGetProductQuery } from "@/redux/features/apis/productApi";
 import {
@@ -22,6 +23,8 @@ import {
 	Image,
 	TouchableOpacity,
 	Text,
+	KeyboardAvoidingView,
+	Platform,
 } from "react-native";
 import Toast from "react-native-toast-message";
 
@@ -31,11 +34,10 @@ const ProductDetails = () => {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const router = useRouter();
 	const dispatch = useAppDispatch();
+	const { data: product, isLoading } = useGetProductQuery(id);
 
 	const isLiked = useAppSelector(isInWishlist(id));
 	const cartCount = useAppSelector(selectCartCount);
-
-	const { data: product, isLoading } = useGetProductQuery(id);
 
 	const [selectedSize, setSelectedSize] = useState<string | null>(null);
 	const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -89,8 +91,11 @@ const ProductDetails = () => {
 		handleAddToCart();
 	};
 	return (
-		<View className="flex-1 bg-white">
-			<ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
+		<KeyboardAvoidingView
+			className="flex-1"
+			behavior={Platform.OS === "ios" ? "padding" : "height"}
+		>
+			<ScrollView keyboardShouldPersistTaps="handled">
 				{/* Image carousel */}
 				<View className="relative h-[450px] bg-gray-100 mb-6">
 					<ScrollView
@@ -151,7 +156,6 @@ const ProductDetails = () => {
 						))}
 					</View>
 				</View>
-
 				{/* Product information */}
 				<View className="px-5">
 					<View className="flex-row justify-between items-start mb-2">
@@ -160,9 +164,19 @@ const ProductDetails = () => {
 						</Text>
 
 						<View className="flex-row items-center">
-							<Ionicons name="star" size={14} color="#ffd700" />
-							<Text className="text-sm font-bold ml-1">4.6</Text>
-							<Text className="text-xs text-secondary ml-1">(85)</Text>
+							<Ionicons
+								name="star"
+								size={14}
+								color={
+									product.ratings.count > 0 ? COLORS.star : COLORS.secondary
+								}
+							/>
+							<Text className="text-sm font-bold ml-1">
+								{product.ratings.average}
+							</Text>
+							<Text className="text-xs text-secondary ml-1">
+								{product.ratings.average}
+							</Text>
 						</View>
 					</View>
 
@@ -171,7 +185,7 @@ const ProductDetails = () => {
 					</Text>
 
 					{/* Size selection */}
-					{product.sizes?.length > 0 && (
+					{Array.isArray(product.sizes) && product.sizes.length > 0 && (
 						<View className="mb-5">
 							<Text className="text-base text-primary font-bold mb-3">
 								Select size
@@ -241,10 +255,12 @@ const ProductDetails = () => {
 						{product.description}
 					</Text>
 				</View>
+				{/* Review */}
+				<ReviewSection productId={product._id} />
 			</ScrollView>
 
 			{/* Bottom actions */}
-			<View className="absolute bottom-0 left-0 right-0 flex-row items-center p-4 bg-white border-t border-gray-100">
+			<View className="flex-row items-center border-t border-gray-100 bg-white p-4">
 				<TouchableOpacity
 					onPress={handleCartAction}
 					className={`flex-1 py-4 rounded-full items-center justify-center flex-row mr-3 ${
@@ -261,7 +277,6 @@ const ProductDetails = () => {
 						{isItemInCart ? "Go to Cart" : "Add to Cart"}
 					</Text>
 				</TouchableOpacity>
-
 				<TouchableOpacity
 					onPress={() => router.push("/(tabs)/cart")}
 					className="w-12 h-12 items-center justify-center relative"
@@ -277,7 +292,7 @@ const ProductDetails = () => {
 					)}
 				</TouchableOpacity>
 			</View>
-		</View>
+		</KeyboardAvoidingView>
 	);
 };
 

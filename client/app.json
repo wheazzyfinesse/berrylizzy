@@ -8,7 +8,11 @@
 		"scheme": "client",
 		"userInterfaceStyle": "automatic",
 		"ios": {
-			"icon": "./src/assets/expo.icon"
+			"icon": "./src/assets/expo.icon",
+			"bundleIdentifier": "com.wizzywizzysteam.berrylizzy",
+			"infoPlist": {
+				"ITSAppUsesNonExemptEncryption": false
+			}
 		},
 		"android": {
 			"adaptiveIcon": {
@@ -18,7 +22,8 @@
 				"backgroundImage": "./src/assets/images/android-icon-background.png",
 				"monochromeImage": "./src/assets/images/android-icon-monochrome.png"
 			},
-			"predictiveBackGestureEnabled": false
+			"predictiveBackGestureEnabled": false,
+			"package": "com.wizzywizzysteam.berrylizzy"
 		},
 		"web": {
 			"output": "server",

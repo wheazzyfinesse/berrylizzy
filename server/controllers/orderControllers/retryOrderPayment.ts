@@ -2,8 +2,8 @@ import type { Request, Response } from "express";
 import { Types } from "mongoose";
 import { randomUUID } from "node:crypto";
 import Order from "../../models/orders.js";
-import initializePaystackPayment from "../../utils/paystack/initializePaystackPayment.js";
-import verifyPaystackPayment from "../../utils/paystack/verifyPaystackPayment.js";
+import initializePaystackPayment from "../paystack/initializePaystackPayment.js";
+import verifyPaystackPayment from "../paystack/verifyPaystackPayment.js";
 
 const unresolvedAttemptStatuses = [
 	"initializing",

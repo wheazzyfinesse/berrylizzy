@@ -7,6 +7,7 @@ import {
 import { baseApi } from "./api";
 
 export const ordersApi = baseApi.injectEndpoints({
+	overrideExisting: true,
 	endpoints: (builder) => ({
 		getOrders: builder.query<Order[], void>({
 			query: () => "/orders",
@@ -32,7 +33,7 @@ export const ordersApi = baseApi.injectEndpoints({
 							})),
 							"Order",
 						]
-					: ["Order"],
+					: ["Order", "Review"],
 		}),
 		getOrder: builder.query<Order, string>({
 			query: (id) => `/orders/${id}`,
@@ -51,6 +52,7 @@ export const ordersApi = baseApi.injectEndpoints({
 			invalidatesTags: (result, error, { id }) => [
 				{ type: "Order", id },
 				"Order",
+				"Review",
 			],
 		}),
 		cancelMyOrder: builder.mutation<string, string>({

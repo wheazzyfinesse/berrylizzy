@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import {
 	getAddressInput,
 	hasRequiredAddressFields,
-} from "../../utils/others/addressUtils.js";
+} from "../../utils/others/utils.js";
 import Address from "../../models/addressses.js";
 
 const createAddress = async (req: Request, res: Response) => {

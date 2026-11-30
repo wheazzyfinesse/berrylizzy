@@ -7,12 +7,20 @@ import getProduct from "../controllers/productControler/getProduct.js";
 import createProduct from "../controllers/productControler/createProduct.js";
 import updateProduct from "../controllers/productControler/updateProduct.js";
 import deleteProduct from "../controllers/productControler/deleteProduct.js";
+import getProductReviews from "../controllers/productReviewController/getProductReviews.js";
+import getMyProductReview from "../controllers/productReviewController/getMyProductReview.js";
+import createProductReview from "../controllers/productReviewController/createProductReview.js";
+import updateProductReview from "../controllers/productReviewController/updateProductReview.js";
+import deleteProductReview from "../controllers/productReviewController/deleteProductReview.js";
 
 const ProductRouter = express.Router();
 
-// Get All products
+// Get products
 ProductRouter.get("/", getProducts);
-// Get Single product
+
+// Get my reviews
+ProductRouter.get("/reviews/mine", getProducts);
+// Get product
 ProductRouter.get("/:id", getProduct);
 // Create product (Admin only)
 ProductRouter.post(
@@ -32,5 +40,24 @@ ProductRouter.put(
 );
 // Delete product (Admin only)
 ProductRouter.delete("/:id", protect, authorize("admin"), deleteProduct);
+
+// Get product reviews
+ProductRouter.get("/:productId/reviews", getProductReviews);
+// Get product reviews by user
+ProductRouter.get("/:productId/reviews/mine", protect, getMyProductReview);
+// Create product review
+ProductRouter.post("/:productId/reviews", protect, createProductReview);
+// Update product review
+ProductRouter.patch(
+	"/:productId/reviews/:reviewId",
+	protect,
+	updateProductReview,
+);
+// Delete product review
+ProductRouter.delete(
+	"/:productId/reviews/:reviewId",
+	protect,
+	deleteProductReview,
+);
 
 export default ProductRouter;

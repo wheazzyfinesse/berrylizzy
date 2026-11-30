@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { Types } from "mongoose";
-import { paymentResultPage } from "../ui/paymentResultPage.js";
+import { paymentResultPage } from "../../utils/ui/paymentResultPage.js";
 import Order from "../../models/orders.js";
 import verifyPaystackPayment from "./verifyPaystackPayment.js";
-import releaseStock from "../../controllers/orderControllers/releaseStock.js";
+import releaseStock from "../orderControllers/releaseStock.js";
 export const paystackCancel = async (req: Request, res: Response) => {
 	const { orderId, reference } = req.query;
 

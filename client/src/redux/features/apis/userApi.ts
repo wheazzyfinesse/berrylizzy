@@ -2,6 +2,7 @@ import { User } from "@/constants/types";
 import { baseApi } from "./api";
 
 export const usersApi = baseApi.injectEndpoints({
+	overrideExisting: true,
 	endpoints: (builder) => ({
 		getUsers: builder.query<User[], void>({
 			query: () => "/users",

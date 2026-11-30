@@ -13,7 +13,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 	const isLiked = useAppSelector(isInWishlist(product._id));
 
 	return (
-		<Link href={`/product/${product._id}`} asChild>
+		<Link key={product._id} href={`/products/${product._id}`} asChild>
 			<TouchableOpacity className="w-[48%] mb-4 bg-white rounded-lg overflow-hidden">
 				<View className="relative h-56  w-full bg-gray-100">
 					<Image
@@ -50,8 +50,14 @@ const ProductCard = ({ product }: ProductCardProps) => {
 				<View className="p-3">
 					{/* Product Rating */}
 					<View className="flex-row items-center mb-1">
-						<Ionicons name="star" size={14} color="#ffd700" />
-						<Text className="text-secondary text-xs ml-1">4.6</Text>
+						<Ionicons
+							name="star"
+							size={14}
+							color={product.ratings.count > 0 ? COLORS.star : COLORS.secondary}
+						/>
+						<Text className="text-secondary text-xs ml-1">
+							{product.ratings.average}
+						</Text>
 					</View>
 					<Text
 						numberOfLines={1}

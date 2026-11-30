@@ -7,6 +7,7 @@ import type {
 import { baseApi } from "./api";
 
 export const addressApi = baseApi.injectEndpoints({
+	overrideExisting: true,
 	endpoints: (builder) => ({
 		getAddresses: builder.query<Address[], void>({
 			query: () => "/addresses",

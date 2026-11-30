@@ -8,9 +8,11 @@ import makeAdmin from "./scripts/makeAdmin.js";
 import ProductRouter from "./routes/productRoutes.js";
 import OrderRouter from "./routes/orderRoutes.js";
 import AddressRouter from "./routes/addressRoutes.js";
-import { getMe, protect } from "./middleware/auth.js";
+import { authorize, getMe, protect } from "./middleware/auth.js";
 import releaseExpiredOrderReservations from "./controllers/orderControllers/releaseExpiredOrderReservations.js";
 import { paystackWebhook } from "./controllers/webhooks/paystackWebhook.js";
+import { seedProducts } from "./scripts/seedProducts.js";
+import getDashboardStats from "./controllers/admin/getDashboardStats.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -46,6 +48,9 @@ app.use("/api/addresses", AddressRouter);
 
 // Auth Route
 app.get("/api/auth/me", protect, getMe);
+// Admin dashboard statistics
+
+app.get("/api/admin/dashboard", protect, authorize("admin"), getDashboardStats);
 
 app.get("/api/cron/release-expired-orders", async (req, res) => {
 	const cronSecret = process.env.CRON_SECRET;
@@ -68,6 +73,7 @@ app.get("/api/cron/release-expired-orders", async (req, res) => {
 });
 
 await makeAdmin();
+await seedProducts();
 
 // Start server
 app.listen(PORT, () => {

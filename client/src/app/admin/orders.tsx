@@ -90,18 +90,17 @@ export default function AdminOrders() {
 		}
 
 		try {
-			await updateOrder({
+			const order = await updateOrder({
 				id: selectedOrder._id,
 				data: { orderStatus: newStatus },
 			}).unwrap();
-
 			setStatusModalVisible(false);
 			setSelectedOrder(null);
 
 			Toast.show({
 				type: "success",
 				text1: "success",
-				text2: "Order status updated successfully.",
+				text2: `Order updated successfully. It's ${order.orderStatus}`,
 			});
 		} catch (error: any) {
 			console.log(error);

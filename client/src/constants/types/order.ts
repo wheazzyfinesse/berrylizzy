@@ -1,13 +1,24 @@
 import { Address } from ".";
-import type {
-	BaseEntity,
-	ID,
-	OrderStatus,
-	PaymentAttemptStatus,
-	PaymentMethod,
-	PaymentStatus,
-	RefundStatus,
-} from "./common";
+import type { BaseEntity, ID } from "./common";
+
+export type PaymentMethod = "cash" | "paystack";
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+
+export type PaymentAttemptStatus =
+	"abandoned" | "pending" | "failed" | "paid" | "initializing";
+
+export type RefundStatus =
+	| "not_requested"
+	| "pending"
+	| "initiating"
+	| "processing"
+	| "needs-attention"
+	| "processed"
+	| "failed";
+
+export type OrderStatus =
+	"placed" | "processing" | "shipped" | "delivered" | "cancelled";
 
 export interface OrderShippingAddress extends Address {
 	firstName: string;

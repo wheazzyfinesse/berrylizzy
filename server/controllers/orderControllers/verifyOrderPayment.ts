@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import Order from "../../models/orders.js";
 import { paymentResultPage } from "../../utils/ui/paymentResultPage.js";
-import verifyPaystackPayment from "../../utils/paystack/verifyPaystackPayment.js";
+import verifyPaystackPayment from "../paystack/verifyPaystackPayment.js";
 
 const verifyOrderPayment = async (req: Request, res: Response) => {
 	const reference =

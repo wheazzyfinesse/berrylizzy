@@ -14,7 +14,7 @@ export interface IAddress {
 	updatedAt: Date;
 }
 
-export const validTypes = ["Home", "Work", "Other"] as const;
+export const addressTypes = ["Home", "Work", "Other"] as const;
 
 type PaymentAttemptStatus =
 	| "abandoned"
