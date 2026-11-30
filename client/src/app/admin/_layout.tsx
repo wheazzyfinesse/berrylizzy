@@ -74,6 +74,15 @@ export default function AdminLayout() {
 					),
 				}}
 			/>
+			{/* <Tabs.Screen
+				name="messages"
+				options={{
+					title: "Messages",
+					tabBarIcon: ({ color, size }) => (
+						<Ionicons name="create-outline" size={size} color={color} />
+					),
+				}}
+			/> */}
 		</Tabs>
 	);
 }

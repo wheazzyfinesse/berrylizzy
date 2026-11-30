@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import Order from "../../models/orders.js";
 import Product from "../../models/products.js";
 import User from "../../models/Users.js";
+import ContactMessage from "../../models/contactMessages.js";
 
 const getDashboardStats = async (_req: Request, res: Response) => {
 	try {
@@ -10,6 +11,7 @@ const getDashboardStats = async (_req: Request, res: Response) => {
 			paidOrders,
 			pendingPaymentOrders,
 			pendingFulfillmentOrders,
+			deliveredOrders,
 			totalUsers,
 			customers,
 			admin,
@@ -18,11 +20,14 @@ const getDashboardStats = async (_req: Request, res: Response) => {
 			lowStockProducts,
 			revenueResult,
 			recentOrders,
+			totalContactMessages,
+			recentContactMessages,
 		] = await Promise.all([
 			Order.countDocuments(),
 			Order.countDocuments({ paymentStatus: "paid" }),
 			Order.countDocuments({ paymentStatus: "pending" }),
 			Order.countDocuments({ orderStatus: { $in: ["placed", "processing"] } }),
+			Order.countDocuments({ orderStatus: { $eq: "delivered" } }),
 			User.countDocuments(),
 			User.countDocuments({ role: { $eq: "user" } }),
 			User.countDocuments({ role: { $ne: "user" } }),
@@ -39,14 +44,16 @@ const getDashboardStats = async (_req: Request, res: Response) => {
 				.sort({ createdAt: -1 })
 				.limit(5)
 				.lean(),
+			ContactMessage.countDocuments(),
+			ContactMessage.find().sort({ createdAt: -1 }).limit(5),
 		]);
-
 		return res.status(200).json({
 			totalRevenue: revenueResult[0]?.total ?? 0,
 			totalOrders,
 			paidOrders,
 			pendingPaymentOrders,
 			pendingFulfillmentOrders,
+			deliveredOrders,
 			admin,
 			customers,
 			totalUsers,
@@ -54,6 +61,8 @@ const getDashboardStats = async (_req: Request, res: Response) => {
 			activeProducts,
 			lowStockProducts,
 			recentOrders,
+			totalContactMessages,
+			recentContactMessages,
 		});
 	} catch (error) {
 		console.error("Could not load admin dashboard statistics:", error);

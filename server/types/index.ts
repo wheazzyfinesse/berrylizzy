@@ -113,3 +113,15 @@ export interface CreateOrder {
 	paymentMethod: "cash" | "stripe";
 	notes?: string;
 }
+
+export type ContactMessageStatus = "new" | "in_progress" | "resolved";
+
+export interface IContactMessage {
+	name: string;
+	email: string;
+	subject: string;
+	message: string;
+	status: ContactMessageStatus;
+	adminEmailSent: boolean;
+	adminEmailError?: string;
+}

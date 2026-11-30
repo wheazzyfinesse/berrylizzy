@@ -13,6 +13,8 @@ import releaseExpiredOrderReservations from "./controllers/orderControllers/rele
 import { paystackWebhook } from "./controllers/webhooks/paystackWebhook.js";
 import { seedProducts } from "./scripts/seedProducts.js";
 import getDashboardStats from "./controllers/admin/getDashboardStats.js";
+import { sendContactMessage } from "./controllers/contactController/createContactMessage.js";
+import ContactRouter from "./routes/contactRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -37,19 +39,22 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-// Product Routes
+// Product routes
 app.use("/api/products", ProductRouter);
 
-// Order Routes
+// Order routes
 app.use("/api/orders", OrderRouter);
 
-// Address Routes
+// Address routes
 app.use("/api/addresses", AddressRouter);
 
-// Auth Route
-app.get("/api/auth/me", protect, getMe);
-// Admin dashboard statistics
+// Contact message routes
+app.use("/api/contact", ContactRouter);
 
+// Auth route
+app.get("/api/auth/me", protect, getMe);
+
+// Admin dashboard statistics
 app.get("/api/admin/dashboard", protect, authorize("admin"), getDashboardStats);
 
 app.get("/api/cron/release-expired-orders", async (req, res) => {

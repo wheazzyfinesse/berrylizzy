@@ -214,6 +214,7 @@ export const baseApi = createApi({
 		"Wishlist",
 		"Cart",
 		"Review",
+		"ContactMessage",
 	],
 	endpoints: () => ({}),
 });

@@ -1,7 +1,9 @@
 import Loading from "@/components/Loading";
+import RecentMessageCard from "@/components/RecentMessageCard";
 import { getStatusColor } from "@/constants";
 import { useGetAdminDashboardStatsQuery } from "@/redux/features/apis/adminApi";
 import formatDate from "@/redux/lib/formatDate";
+import { formatNaira } from "@/redux/lib/formatNaira";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import {
@@ -11,13 +13,6 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-
-const formatNaira = (amount: number) =>
-	new Intl.NumberFormat("en-NG", {
-		style: "currency",
-		currency: "NGN",
-		maximumFractionDigits: 0,
-	}).format(amount);
 
 export default function AdminDashboard() {
 	const router = useRouter();
@@ -33,6 +28,7 @@ export default function AdminDashboard() {
 		() => [
 			{ label: "Paid revenue", value: formatNaira(stats?.totalRevenue ?? 0) },
 			{ label: "Total orders", value: String(stats?.totalOrders ?? 0) },
+			{ label: "Delivered orders", value: String(stats?.deliveredOrders ?? 0) },
 			{
 				label: "Awaiting payment",
 				value: String(stats?.pendingPaymentOrders ?? 0),
@@ -41,6 +37,10 @@ export default function AdminDashboard() {
 			{ label: "Customers", value: String(stats?.customers ?? 0) },
 			{ label: "Admins", value: String(stats?.admin ?? 0) },
 			{ label: "Active products", value: String(stats?.activeProducts ?? 0) },
+			{
+				label: "Contact messages",
+				value: String(stats?.totalContactMessages ?? 0),
+			},
 			{
 				label: "Low stock (5 or less)",
 				value: String(stats?.lowStockProducts ?? 0),
@@ -170,6 +170,27 @@ export default function AdminDashboard() {
 							</TouchableOpacity>
 						);
 					})
+				)}
+			</View>
+
+			{/* Recent Contact Message */}
+			<View className="mb-8">
+				<View className="mb-4 flex-row items-center justify-between">
+					<Text className="text-xl font-bold text-primary">
+						Recent Messages
+					</Text>
+					<TouchableOpacity onPress={() => router.push("/messages")}>
+						<Text className="font-semibold text-primary">View all</Text>
+					</TouchableOpacity>
+				</View>
+				{!stats?.recentContactMessages.length ? (
+					<View className="items-center rounded-2xl border border-gray-100 bg-white p-6">
+						<Text className="text-secondary">No messages yet.</Text>
+					</View>
+				) : (
+					stats.recentContactMessages.map((recentMessage) => (
+						<RecentMessageCard message={recentMessage} />
+					))
 				)}
 			</View>
 		</ScrollView>

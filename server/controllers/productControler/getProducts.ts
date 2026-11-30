@@ -119,7 +119,7 @@ const getProducts = async (req: Request, res: Response) => {
 		const message =
 			error instanceof Error ? error.message : "Failed to fetch products";
 
-		res.status(500).json({ message });
+		res.status(500).json(message);
 	}
 };
 

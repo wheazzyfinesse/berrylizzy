@@ -8,3 +8,5 @@ export * from "./order";
 export * from "./checkout";
 export * from "./category";
 export * from "./payment";
+export * from "./contact";
+export * from "./admin";
