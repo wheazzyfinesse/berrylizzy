@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import ContactMessage from "../../models/contactMessages.js";
+import transporter from "../../utils/config/transporter.js";
 // import transporter from~~~~ "../../utils/config/transporter.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -59,6 +60,37 @@ export const sendContactMessage = async (req: Request, res: Response) => {
 				.status(500)
 				.json("Unable to submit your message. Please try again.");
 		}
+
+		// 2. Notify administrator by email
+		// try {
+		// 	await transporter.sendMail({
+		// 		from: process.env.SMTP_FROM,
+		// 		to: process.env.ADMIN_EMAIL,
+		// 		replyTo: cleanEmail,
+		// 		subject: `Berrylizzy Contact: ${cleanSubject}`,
+		// 		text: `
+		// 				New customer enquiry
+
+		// 				Name: ${cleanName}
+		// 				Email: ${cleanEmail}
+		// 				Subject: ${cleanSubject}
+
+		// 				Message:
+		// 				${cleanMessage}
+		// 		`,
+		// 	});
+
+		// 	contact.adminEmailSent = true;
+
+		// 	await contact.save();
+		// } catch (emailError) {
+		// 	console.error("Admin notification failed:", emailError);
+
+		// 	contact.adminEmailSent = false;
+		// 	contact.adminEmailError = "Email notification failed";
+
+		// 	await contact.save();
+		// }
 
 		// Message was saved, so submission succeeded
 		return res.status(201).json("Your message has been received.");

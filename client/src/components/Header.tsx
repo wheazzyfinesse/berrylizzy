@@ -52,6 +52,7 @@ const Header = ({
 				{showMenu && (
 					<TouchableOpacity
 						className="mr-3"
+						hitSlop={10}
 						onPress={() => setMenuVisible(true)}
 					>
 						<Ionicons name="menu-outline" size={28} color={COLORS.primary} />

@@ -7,6 +7,7 @@ import Toast from "react-native-toast-message";
 import "@/global.css";
 import { ClerkProvider } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
@@ -16,14 +17,16 @@ if (!publishableKey) {
 export default function RootLayout() {
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
-			<ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-				<Provider store={store}>
-					<PersistGate loading={null} persistor={persistor}>
-						<Stack screenOptions={{ headerShown: false }} />
-						<Toast />
-					</PersistGate>
-				</Provider>
-			</ClerkProvider>
+			<SafeAreaProvider>
+				<ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+					<Provider store={store}>
+						<PersistGate loading={null} persistor={persistor}>
+							<Stack screenOptions={{ headerShown: false }} />
+							<Toast />
+						</PersistGate>
+					</Provider>
+				</ClerkProvider>
+			</SafeAreaProvider>
 		</GestureHandlerRootView>
 	);
 }
