@@ -24,3 +24,6 @@ export const hasRequiredAddressFields = (
 
 export const isValidId = (id: unknown): id is string =>
 	typeof id === "string" && Types.ObjectId.isValid(id);
+
+export const getConversationRoom = (conversationId: string) =>
+	`chat-conversation:${conversationId}`;

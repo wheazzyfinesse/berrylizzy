@@ -1,11 +1,11 @@
 import { ID } from "./common";
 
-export type SenderRole = "customer" | "admin";
+export type SenderRole = "user" | "admin";
 
 export interface ChatConversationId {
 	_id: ID;
 }
-export interface ChatMessage {
+export interface ChatHisory {
 	_id: ID;
 	conversationId: string;
 	senderId: string;
@@ -28,10 +28,11 @@ export interface ChatConversation {
 	unreadForCustomer: number;
 	unreadForAdmin: number;
 	createdAt: string;
+	updatedAt: string;
 }
 
 export type MessageAck = {
 	success: boolean;
 	message?: string;
-	data?: ChatMessage;
+	data?: ChatHisory;
 };

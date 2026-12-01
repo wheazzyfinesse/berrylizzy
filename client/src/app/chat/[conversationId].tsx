@@ -5,7 +5,6 @@ const ChatConversation = () => {
 	const { conversationId } = useLocalSearchParams<{
 		conversationId: string;
 	}>();
-	console.log(conversationId);
 	if (!conversationId) return null;
 
 	return <ChatScreen conversationId={conversationId} />;

@@ -1,36 +1,31 @@
-import {
-	ChatConversationId,
-	ChatConversationResponse,
-	ChatMessageResponse,
-} from "@/constants/types";
+import { ChatConversation, ChatHisory } from "@/constants/types";
 import { baseApi } from "./api";
 
-export const chatMessageApi = baseApi.injectEndpoints({
+export const chatApi = baseApi.injectEndpoints({
 	overrideExisting: true,
 	endpoints: (builder) => ({
-		getOrCreateChatConversation: builder.mutation<ChatMessageResponse, void>({
+		getOrCreateChatConversation: builder.mutation<ChatConversation, void>({
 			query: () => ({
 				url: "/chat/conversation",
 				method: "POST",
 			}),
-			invalidatesTags: ["Chat"],
+			invalidatesTags: [{ type: "Chat", id: "list" }],
 		}),
-		getChatMessages: builder.query<ChatMessageResponse[], string>({
-			query: (conversationId) =>
-				`chat/conversations/${conversationId}/messages`,
+		getChatHistory: builder.query<ChatHisory[], string>({
+			query: (conversationId) => `chat/conversations/${conversationId}/history`,
 			providesTags: (_result, _error, conversationId) => [
 				{ type: "Chat", id: conversationId },
 			],
 		}),
-		getChatConversations: builder.query<ChatConversationResponse[], void>({
+		getChatConversations: builder.query<ChatConversation[], void>({
 			query: () => `chat/conversations`,
-			providesTags: ["Chat"],
+			providesTags: [{ type: "Chat", id: "list" }],
 		}),
 	}),
 });
 
 export const {
 	useGetChatConversationsQuery,
-	useGetChatMessagesQuery,
+	useGetChatHistoryQuery,
 	useGetOrCreateChatConversationMutation,
-} = chatMessageApi;
+} = chatApi;

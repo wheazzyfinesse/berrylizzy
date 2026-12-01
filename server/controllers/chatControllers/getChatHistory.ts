@@ -3,7 +3,7 @@ import ChatMessage from "../../models/chatMessages.js";
 import { isValidId } from "../../utils/others/utils.js";
 import ChatConversation from "../../models/chatConversations.js";
 
-const getChatMessages = async (req: Request, res: Response) => {
+const getChatHistory = async (req: Request, res: Response) => {
 	try {
 		if (!req.user) {
 			return res.status(403).json("Unauthorized");
@@ -30,14 +30,14 @@ const getChatMessages = async (req: Request, res: Response) => {
 		if (!validConversationId) {
 			return res.status(500).json("Invalid conversation id");
 		}
-		const chatMessages = await ChatMessage.find({
+		const chatHistory = await ChatMessage.find({
 			conversationId,
 		}).sort({ createdAt: 1 });
 
-		return res.status(200).json(chatMessages);
+		return res.status(200).json(chatHistory);
 	} catch {
-		return res.status(500).json("Could not load messages");
+		return res.status(500).json("Could not load chat history");
 	}
 };
 
-export default getChatMessages;
+export default getChatHistory;

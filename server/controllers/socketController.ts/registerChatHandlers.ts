@@ -5,6 +5,7 @@ import ChatMessage, {
 	type IChatMessage,
 	type ChatMessageResponse,
 } from "../../models/chatMessages.js";
+import { getConversationRoom } from "../../utils/others/utils.js";
 
 type JoinAck = (result: { success: boolean; message?: string }) => void;
 type SendMessageAck = (result: {
@@ -49,12 +50,15 @@ export const registerChatHandlers = (io: Server, socket: Socket) => {
 				return;
 			}
 
-			const room = `chat-conversation:${conversationId}`;
+			// Creating the chat room for participants to join
+			// This rooms must match the room other participants receive messages from during broadcast
+			const room = getConversationRoom(conversationId);
 
 			await socket.join(room);
 
 			ack?.({
 				success: true,
+				message: "You joined the room",
 			});
 		} catch (error) {
 			console.error("chat:join error:", error);
@@ -77,8 +81,9 @@ export const registerChatHandlers = (io: Server, socket: Socket) => {
 			ack?: SendMessageAck,
 		) => {
 			try {
+				// Extract payload
 				const { conversationId, text } = payload;
-				console.log(conversationId);
+
 				// Validate conversation ID
 				if (!Types.ObjectId.isValid(conversationId)) {
 					ack?.({
@@ -109,7 +114,6 @@ export const registerChatHandlers = (io: Server, socket: Socket) => {
 
 				// Find conversation
 				const conversation = await ChatConversation.findById(conversationId);
-
 				if (!conversation) {
 					ack?.({
 						success: false,
@@ -147,7 +151,8 @@ export const registerChatHandlers = (io: Server, socket: Socket) => {
 				conversation.lastMessageAt = new Date();
 
 				await conversation.save();
-				const room = `conversation:${conversationId}`;
+				// This room must be the same with the one participants joined
+				const room = getConversationRoom(conversationId);
 
 				// Send or emit event to the other participants in the room
 				// While we also wait for acknowledgement of our event and keep listening to the room

@@ -1,8 +1,8 @@
 import express from "express";
-import getOrCreateChatConversation from "../controllers/chatConversationController.ts/getOrCreateChatConversation.js";
-import getChatConversations from "../controllers/chatConversationController.ts/getChatConversations.js";
+import getOrCreateChatConversation from "../controllers/chatControllers/getOrCreateChatConversation.js";
+import getChatConversations from "../controllers/chatControllers/getChatConversations.js";
 import { authorize, protect } from "../middleware/auth.js";
-import getChatMessages from "../controllers/chatConversationController.ts/getChatConversationMessages.js";
+import getChatHistory from "../controllers/chatControllers/getChatHistory.js";
 
 const chatRouter = express.Router();
 
@@ -15,9 +15,9 @@ chatRouter.get(
 );
 
 chatRouter.get(
-	"/conversations/:conversationId/messages",
+	"/conversations/:conversationId/history",
 	protect,
-	getChatMessages,
+	getChatHistory,
 );
 
 export default chatRouter;

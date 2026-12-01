@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useGetOrCreateChatConversationMutation } from "@/redux/features/apis/chatApi";
+import Header from "@/components/Header";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Index = () => {
 	const router = useRouter();
@@ -35,36 +37,39 @@ const Index = () => {
 	};
 
 	return (
-		<View className="flex-1 items-center justify-center bg-slate-50 px-6">
-			<View className="w-full max-w-sm items-center rounded-3xl bg-white p-8 shadow-sm">
-				<Text className="mb-3 text-2xl font-bold text-slate-900">
-					Ready when you are
-				</Text>
-				<Text className="mb-8 text-center text-base leading-6 text-slate-600">
-					Start a conversation whenever you&apos;re ready. customer support will
-					attend to you as soon as possible
-				</Text>
-
-				{isLoading ? (
-					<View className="flex-row items-center gap-3 py-3">
-						<ActivityIndicator />
-						<Text className="text-slate-600">Getting things ready…</Text>
-					</View>
-				) : isError || !conversationId ? (
-					<Text className="text-center text-red-600">
-						Couldn&apos;t prepare the chat. Please try again.
+		<SafeAreaView className="flex-1">
+			<Header showBack title="Contact Customer support" />
+			<View className=" items-center justify-center flex-1 bg-slate-50 px-6">
+				<View className="w-full max-w-sm items-center rounded-3xl bg-white p-8 shadow-sm">
+					<Text className="mb-3 text-2xl font-bold text-slate-900">
+						Ready when you are
 					</Text>
-				) : (
-					<TouchableOpacity
-						accessibilityRole="button"
-						onPress={startChat}
-						className="w-full items-center rounded-xl bg-blue-600 px-6 py-4"
-					>
-						<Text className="font-semibold text-white">Start chat</Text>
-					</TouchableOpacity>
-				)}
+					<Text className="mb-8 text-center text-base leading-6 text-slate-600">
+						Start a conversation whenever you&apos;re ready. customer support
+						will attend to you as soon as possible
+					</Text>
+
+					{isLoading ? (
+						<View className="flex-row items-center gap-3 py-3">
+							<ActivityIndicator />
+							<Text className="text-slate-600">Getting things ready…</Text>
+						</View>
+					) : isError || !conversationId ? (
+						<Text className="text-center text-red-600">
+							Couldn&apos;t prepare the chat. Please try again.
+						</Text>
+					) : (
+						<TouchableOpacity
+							accessibilityRole="button"
+							onPress={startChat}
+							className="w-full items-center rounded-xl bg-primary px-6 py-4"
+						>
+							<Text className="font-semibold text-white">Start chat</Text>
+						</TouchableOpacity>
+					)}
+				</View>
 			</View>
-		</View>
+		</SafeAreaView>
 	);
 };
 
