@@ -1,4 +1,4 @@
-import { AdminDashboardStats } from "@/constants/types";
+import { AdminDashboardStats } from "@/constants/types/admin";
 import { baseApi } from "./api";
 
 export const adminApi = baseApi.injectEndpoints({

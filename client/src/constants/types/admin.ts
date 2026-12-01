@@ -1,4 +1,4 @@
-import { ContactMessageResponse } from "./contact";
+import { ContactMessageResponse } from "./contactMessage";
 
 export type AdminDashboardOrder = {
 	_id: string;

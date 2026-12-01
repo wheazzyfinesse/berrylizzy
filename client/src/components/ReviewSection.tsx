@@ -200,7 +200,6 @@ const ReviewSection = ({ productId }: Props) => {
 					const isMyReview =
 						myReview?._id != null &&
 						String(myReview._id) === String(review._id);
-					console.log(isMyReview);
 
 					return (
 						<View

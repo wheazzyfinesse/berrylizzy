@@ -16,6 +16,7 @@ import { useGetProductsQuery } from "@/redux/features/apis/productApi";
 import { Product } from "@/constants/types";
 import AdminProductCard from "@/components/AdminProductCard";
 import Error from "@/components/Error";
+import { getClerkInstance } from "@clerk/expo";
 
 export default function AdminProducts() {
 	const router = useRouter();

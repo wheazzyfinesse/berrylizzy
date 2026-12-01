@@ -47,68 +47,65 @@ const MenuModal = ({ menuVisible, closeMenu }: MenuModalProps) => {
 			visible={menuVisible}
 			transparent
 			animationType="fade"
-			statusBarTranslucent
 			onRequestClose={closeMenu}
 		>
-			<View className="flex-1 flex-row">
-				{/* Backdrop */}
-				<Pressable
-					className="absolute inset-0 bg-black/50"
-					onPress={closeMenu}
-				/>
+			{/* Drawer */}
+			<SafeAreaView className=" bg-white" edges={["top"]}>
+				{/* Header */}
+				<View className="flex-row items-center justify-between border-b border-gray-200 p-5">
+					<Text className="text-xl font-bold text-gray-900">Menu</Text>
 
-				{/* Drawer */}
-				<SafeAreaView className=" w-4/5 flex-1 bg-white" edges={["top"]}>
-					{/* Header */}
-					<View className="flex-row items-center justify-between border-b border-gray-200 p-5">
-						<Text className="text-xl font-bold text-gray-900">Menu</Text>
+					<TouchableOpacity
+						className="bg-red-50 rounded-md"
+						onPress={closeMenu}
+					>
+						<Ionicons name="close-outline" size={28} color={COLORS.error} />
+					</TouchableOpacity>
+				</View>
 
+				{/* Menu items */}
+				{HOME_MENU.map((item) => (
+					<TouchableOpacity
+						key={item.id}
+						className="border-b border-gray-100 px-5 gap-4 py-4 flex-row items-center"
+						onPress={() => {
+							closeMenu();
+							router.push(item.route);
+						}}
+					>
+						<Ionicons name={item.icon} size={20} color={COLORS.primary} />
+						<Text className="text-base text-gray-800">{item.title}</Text>
+					</TouchableOpacity>
+				))}
+
+				{/* Signout and Signin Button */}
+				{signedIn ? (
+					<View className="mb-4">
 						<TouchableOpacity
-							className="bg-red-50 rounded-md"
-							onPress={closeMenu}
+							onPress={handleSignOut}
+							className="flex-row items-center justify-center	p-4 border border-red-300 mx-4 mt-2 bg-red-50 rounded-full"
 						>
-							<Ionicons name="close-outline" size={28} color={COLORS.error} />
+							<Text className="text-red-500 font-bold ml-2">Sign out</Text>
 						</TouchableOpacity>
 					</View>
-
-					{/* Menu items */}
-					{HOME_MENU.map((item) => (
+				) : (
+					<View className="mb-4">
 						<TouchableOpacity
-							key={item.id}
-							className="border-b border-gray-100 px-5 py-4"
 							onPress={() => {
-								closeMenu();
-								router.push(item.route);
+								(closeMenu(), router.push("/sign-in"));
 							}}
+							className="flex-row items-center justify-center	p-4 border border-gray-300 mx-4 mt-2 rounded-full"
 						>
-							<Text className="text-base text-gray-800">{item.title}</Text>
+							<Text className="text-primary font-bold ml-2">
+								Sign in / Sign up
+							</Text>
 						</TouchableOpacity>
-					))}
+					</View>
+				)}
+			</SafeAreaView>
+			<TouchableOpacity onPress={closeMenu} className="flex-1 bg-black/40" />
 
-					{/* Signout and Signin Button */}
-					{signedIn ? (
-						<View className="">
-							<TouchableOpacity
-								onPress={handleSignOut}
-								className="flex-row items-center justify-center	p-4 border border-red-300 mx-4 mt-2 bg-red-50 rounded-full"
-							>
-								<Text className="text-red-500 font-bold ml-2">Sign out</Text>
-							</TouchableOpacity>
-						</View>
-					) : (
-						<View className="">
-							<TouchableOpacity
-								onPress={() => {
-									(closeMenu(), router.push("/sign-in"));
-								}}
-								className="flex-row items-center justify-center	p-4 border border-gray-300 mx-4 mt-2 rounded-full"
-							>
-								<Text className="text-primary font-bold ml-2">Sign in</Text>
-							</TouchableOpacity>
-						</View>
-					)}
-				</SafeAreaView>
-			</View>
+			{/* </View> */}
 		</Modal>
 	);
 };

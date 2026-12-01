@@ -8,17 +8,11 @@ import {
 import { delay, mockDb } from "@/redux/lib/mockdb";
 import { dummyOrders } from "@/constants/dummyData";
 import { getClerkInstance } from "@clerk/expo";
-import { Platform } from "react-native";
+import { API_URL } from "@/constants/types/api";
 
 export const USE_DUMMY = false;
 
 // export const API_URL = "https://berrylizzy.vercel.app/api";
-
-export const API_URL = Platform.select({
-	android: process.env.EXPO_PUBLIC_API_URL_ANDROID,
-	ios: process.env.EXPO_PUBLIC_API_URL_IOS,
-	default: process.env.DEFAULT_API_URL,
-});
 
 const realBaseQuery = fetchBaseQuery({
 	baseUrl: API_URL,
@@ -215,6 +209,7 @@ export const baseApi = createApi({
 		"Cart",
 		"Review",
 		"ContactMessage",
+		"Chat",
 	],
 	endpoints: () => ({}),
 });

@@ -46,6 +46,7 @@ const ProductDetails = () => {
 	const isItemInCart = useAppSelector(
 		selectIsInCart(product?._id ?? "", selectedSize ?? "One Size"),
 	);
+
 	if (isLoading) return <Loading />;
 	if (!product) return <Error message="No product found" />;
 
@@ -255,6 +256,7 @@ const ProductDetails = () => {
 						{product.description}
 					</Text>
 				</View>
+
 				{/* Review */}
 				<ReviewSection productId={product._id} />
 			</ScrollView>

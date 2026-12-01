@@ -9,7 +9,7 @@ interface RecentMessageCardProps {
 const RecentMessageCard = ({ message }: RecentMessageCardProps) => {
 	if (!message) return <Text>No Messages to display</Text>;
 	return (
-		<View className="bg-white py-1 pb-4 mb-2 px-4 rounded-xl">
+		<View key={message._id} className="bg-white py-1 pb-4 mb-2 px-4 rounded-xl">
 			<View className="flex-row items-center justify-between">
 				<Text className="text-lg font-bold">{message.subject}</Text>
 				<Text className="text-xs t">{formatDate(message.createdAt)}</Text>

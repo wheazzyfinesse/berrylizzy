@@ -189,7 +189,10 @@ export default function AdminDashboard() {
 					</View>
 				) : (
 					stats.recentContactMessages.map((recentMessage) => (
-						<RecentMessageCard message={recentMessage} />
+						<RecentMessageCard
+							key={recentMessage._id}
+							message={recentMessage}
+						/>
 					))
 				)}
 			</View>

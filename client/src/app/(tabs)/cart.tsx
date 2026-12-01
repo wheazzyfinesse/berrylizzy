@@ -92,7 +92,7 @@ const Cart = () => {
 						<TouchableOpacity
 							onPress={() =>
 								router.push({
-									pathname: "/product/[id]",
+									pathname: "/products/[id]",
 									params: { id: item.product._id },
 								})
 							}
@@ -189,7 +189,7 @@ const Cart = () => {
 			</ScrollView>
 
 			{/* Checkout footer */}
-			<View className="p-5 border-t border-gray-100 bg-white">
+			<View className="px-6 pt-2">
 				<TouchableOpacity
 					onPress={() => router.push("/checkout")}
 					className="bg-primary py-4 rounded-full items-center justify-center flex-row"

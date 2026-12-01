@@ -12,6 +12,7 @@ import getMyProductReview from "../controllers/productReviewController/getMyProd
 import createProductReview from "../controllers/productReviewController/createProductReview.js";
 import updateProductReview from "../controllers/productReviewController/updateProductReview.js";
 import deleteProductReview from "../controllers/productReviewController/deleteProductReview.js";
+import getMyReviews from "../controllers/productReviewController/getMyReviews.js";
 
 const ProductRouter = express.Router();
 
@@ -19,7 +20,7 @@ const ProductRouter = express.Router();
 ProductRouter.get("/", getProducts);
 
 // Get my reviews
-ProductRouter.get("/reviews/mine", getProducts);
+ProductRouter.get("/reviews/mine", protect, getMyReviews);
 // Get product
 ProductRouter.get("/:id", getProduct);
 // Create product (Admin only)

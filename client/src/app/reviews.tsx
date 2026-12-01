@@ -1,7 +1,6 @@
 import Header from "@/components/Header";
 import Loading from "@/components/Loading";
 import { COLORS } from "@/constants";
-import { MyReview, Review } from "@/constants/types";
 import { useGetMyReviewsQuery } from "@/redux/features/apis/productApi";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
@@ -65,7 +64,7 @@ const Reviews = () => {
 							disabled={!review.product}
 							onPress={() => {
 								if (review.product) {
-									router.push(`/product/${review.product._id}` as any);
+									router.push(`/products/${review.product._id}` as any);
 								}
 							}}
 							className="mb-4 flex-row rounded-xl border border-gray-100 bg-white p-4"

@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { ID } from "./common";
 
 export interface ApiResponse<T> {
@@ -32,3 +33,9 @@ export interface DeleteResponse {
 export interface EntityIdParams {
 	id: ID;
 }
+
+export const API_URL = Platform.select({
+	android: process.env.EXPO_PUBLIC_API_URL_ANDROID,
+	ios: process.env.EXPO_PUBLIC_API_URL_IOS,
+	default: process.env.DEFAULT_API_URL,
+});

@@ -2,10 +2,8 @@ import { useState } from "react";
 import {
 	View,
 	Text,
-	TextInput,
 	TouchableOpacity,
 	ScrollView,
-	Alert,
 	Linking,
 	KeyboardAvoidingView,
 	Platform,
@@ -14,12 +12,16 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import ContactForm from "@/components/ContactForm";
+import Toast from "react-native-toast-message";
+import { useRouter } from "expo-router";
 
 // Use your WhatsApp Business number with country code.
 // Example Spain: 346XXXXXXXX
 const WHATSAPP_NUMBER = "YOUR_WHATSAPP_BUSINESS_NUMBER";
 
 const Contact = () => {
+	const router = useRouter();
+
 	const openWhatsApp = async () => {
 		const text = encodeURIComponent(
 			"Hello Berrylizzy, I need assistance with an enquiry.",
@@ -30,7 +32,11 @@ const Contact = () => {
 		try {
 			await Linking.openURL(url);
 		} catch {
-			Alert.alert("Unable to open WhatsApp", "Please try again.");
+			Toast.show({
+				type: "error",
+				text1: "Failed to open WhatsApp",
+				text2: "Please try again.",
+			});
 		}
 	};
 
@@ -76,7 +82,7 @@ const Contact = () => {
 						</TouchableOpacity>
 
 						<TouchableOpacity
-							// onPress={() => router.push("/chat")}
+							onPress={() => router.push("/chat")}
 							className="bg-white rounded-xl p-4 flex-row items-center"
 						>
 							<View className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center">

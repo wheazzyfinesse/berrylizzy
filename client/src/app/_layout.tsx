@@ -17,16 +17,14 @@ if (!publishableKey) {
 export default function RootLayout() {
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
-			<SafeAreaProvider>
-				<ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-					<Provider store={store}>
-						<PersistGate loading={null} persistor={persistor}>
-							<Stack screenOptions={{ headerShown: false }} />
-							<Toast />
-						</PersistGate>
-					</Provider>
-				</ClerkProvider>
-			</SafeAreaProvider>
+			<ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+				<Provider store={store}>
+					<PersistGate loading={null} persistor={persistor}>
+						<Stack screenOptions={{ headerShown: false }} />
+						<Toast />
+					</PersistGate>
+				</Provider>
+			</ClerkProvider>
 		</GestureHandlerRootView>
 	);
 }
