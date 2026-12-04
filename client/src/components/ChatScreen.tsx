@@ -1,25 +1,36 @@
-import { getClerkInstance, useAuth, useUser } from "@clerk/expo";
+import { getClerkInstance, useUser } from "@clerk/expo";
 import { useEffect, useRef, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import { Socket } from "socket.io-client";
 
 import {
-	ActivityIndicator,
 	FlatList,
 	KeyboardAvoidingView,
 	Platform,
-	Pressable,
 	Text,
 	TextInput,
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { ChatHisory, MessageAck } from "@/constants/types";
-import { useGetChatHistoryQuery } from "@/redux/features/apis/chatApi";
-import { createChatSocket } from "@/redux/lib/socket";
+import {
+	ChatHisory,
+	MessageAck,
+	supportMode,
+	UpdateMode,
+} from "@/constants/types";
+import {
+	useGetChatConversationByIdQuery,
+	useGetChatHistoryQuery,
+} from "@/redux/features/apis/chatApi";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Toast from "react-native-toast-message";
 import { useChatCache } from "@/redux/features/hooks/useChat";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { createChatSocket } from "@/redux/features/apis/socketApi";
+import Header from "./Header";
+import Loading from "./Loading";
+import ChatModeControls from "./ChatModeControls";
+import Error from "./Error";
+import { useChatTyping } from "@/redux/features/hooks/useChatTyping";
 
 type ChatScreenProps = {
 	conversationId: string;
@@ -27,31 +38,72 @@ type ChatScreenProps = {
 
 const ChatScreen = ({ conversationId }: ChatScreenProps) => {
 	const { user } = useUser();
+	const { updateChatCache } = useChatCache(conversationId);
 	const { data, isSuccess, isFetching, refetch } =
 		useGetChatHistoryQuery(conversationId);
+
+	const { data: chatConversation, isLoading: isChatConversationLoading } =
+		useGetChatConversationByIdQuery(conversationId, {
+			skip: !conversationId,
+		});
+
 	const socketRef = useRef<Socket | null>(null);
 	const flatListRef = useRef<FlatList<ChatHisory>>(null);
-	const { updateChatCache } = useChatCache(conversationId);
 
+	const [socket, setSocket] = useState<Socket | null>(null);
 	const [messageText, setMessageText] = useState("");
+	const [supportMode, setSupportMode] = useState<supportMode>();
 	const [isSending, setIsSending] = useState(false);
+
+	const isAdmin = user?.publicMetadata?.role === "admin";
+
+	const { notifyTyping, stopTyping, typingLabel, isOtherTyping } =
+		useChatTyping({
+			socket,
+			conversationId,
+		});
+
 	useEffect(() => {
 		if (!data?.length) return;
-
 		flatListRef.current?.scrollToEnd({
 			animated: true,
 		});
 	}, [data]);
 
 	useEffect(() => {
+		if (!chatConversation) {
+			return;
+		}
+		setSupportMode(chatConversation.supportMode);
+	}, [chatConversation]);
+
+	useEffect(() => {
+		if (!socket) return;
+
+		const handleUnreadUpdate = (data: {
+			conversationId: string;
+			unreadForCustomer: number;
+			unreadForAdmin: number;
+		}) => {
+			if (data.conversationId !== conversationId) return;
+		};
+
+		socket.on("chat:unread:update", handleUnreadUpdate);
+
+		return () => {
+			socket.off("chat:unread:update", handleUnreadUpdate);
+		};
+	}, [socket, conversationId]);
+
+	useEffect(() => {
 		if (!isSuccess) return;
 		let active = true;
-		let socket: Socket | null = null;
+		let newSocket: Socket | null = null;
 		const connectChat = async () => {
 			try {
+				// Validation and authentication
 				// const tokenId = getToken();
 				const token = await getClerkInstance().session?.getToken();
-
 				if (!active) {
 					console.error("no active");
 					return;
@@ -60,50 +112,77 @@ const ChatScreen = ({ conversationId }: ChatScreenProps) => {
 					console.error("no token");
 					return;
 				}
-				// Connect to Socket.IO
-				socket = createChatSocket(token);
-				socketRef.current = socket;
 
+				// Socket.IO connection to the backend
+				newSocket = createChatSocket(token);
+				socketRef.current = newSocket;
+				setSocket(newSocket);
 				// Using Socket Connection to the emit event
-				socket.on("connect", () => {
+				newSocket.on("connect", () => {
 					if (!active) return;
 					// sending or emitting an event to the backend
-					socket?.emit("chat:join", conversationId, (result: MessageAck) => {
-						Toast.show({
-							type: "success",
-							text1: "Suceess",
-							text2: result.message ?? "Welcome, you joined the chat!",
-						});
+					newSocket?.emit("chat:join", conversationId, (result: MessageAck) => {
 						if (!active) return;
-
 						if (!result.success) {
 							console.error("Could not join conversation", result.message);
 						}
+						Toast.show({
+							type: "success",
+							text1: "Success",
+							text2: result.message ?? "Welcome, you joined the chat!",
+						});
 					});
 				});
 
-				socket.on("disconnect", () => {
+				// Listen for the support mode update
+				newSocket.on("chat:mode:update", (message: UpdateMode) => {
 					if (!active) return;
-					socketRef.current = null;
+
+					setSupportMode(message.supportMode);
+
+					if (message.supportMode === "human") {
+						Toast.show({
+							type: "info",
+							text1: "Support",
+							text2: "You are now connected with a human agent.",
+						});
+					}
 				});
 
-				socket.on("connect_error", (error) => {
-					console.error("socket connection error:", error.message);
-				});
-
+				// Mark Messages as read when the user historys loads the chat screen
+				newSocket.emit(
+					"chat:read",
+					conversationId,
+					(result: { success: boolean; message?: string }) => {
+						if (!result.success) {
+							console.log("Could not mark chat as read:", result.message);
+						}
+					},
+				);
 				// Listening to/for an event from the backend
-				socket.on("chat:message", (message: ChatHisory) => {
+				newSocket.on("chat:message", (message: ChatHisory) => {
 					if (!active) return;
 					Toast.show({
 						type: "info",
-						text1: "Suceess",
+						text1: "Success",
 						text2: "You have a new message",
 					});
 					updateChatCache(message);
 				});
 
+				// Disconnect socket when the component unmounts or when the conversationId changes
+				newSocket.on("disconnect", () => {
+					if (!active) return;
+					socketRef.current = null;
+				});
+
+				// Connection error
+				newSocket.on("connect_error", (error) => {
+					console.error("socket connection error:", error.message);
+				});
+
 				// Connecting to socket
-				socket.connect();
+				newSocket.connect();
 			} catch (error) {
 				console.error("could not connect to chat", error);
 			}
@@ -113,24 +192,27 @@ const ChatScreen = ({ conversationId }: ChatScreenProps) => {
 
 		return () => {
 			active = false;
-			socket?.off("chat:message");
-			socket?.disconnect();
+			newSocket?.off("chat:message");
+			newSocket?.off("chat:mode:update");
+			newSocket?.disconnect();
 			socketRef.current = null;
 		};
 	}, [conversationId, isSuccess, updateChatCache]);
 
+	// User send an events
 	const sendChat = () => {
 		const text = messageText.trim();
-		const socket = socketRef.current;
-		if (!socket || !socket?.connected) {
+		const newSocket = socketRef.current;
+		if (!newSocket || !newSocket?.connected) {
 			console.error("Socket is not connected");
 			return;
 		}
 		if (!text || isSending) return;
-
 		setIsSending(true);
-		// Emitting an Event tot the backend
-		socket.emit(
+		stopTyping();
+
+		// Emitting an Event to the backend
+		newSocket.emit(
 			"chat:send",
 			{
 				conversationId,
@@ -140,23 +222,42 @@ const ChatScreen = ({ conversationId }: ChatScreenProps) => {
 				setIsSending(false);
 
 				if (!result.success || !result.data) {
-					console.error("Message could not be sent:", result.message);
+					console.log("Message not sent:", result);
 					return;
 				}
-				// setHistory((previousMessages) => [...previousMessages, result.data!]);
 				updateChatCache(result.data);
-
 				setMessageText("");
 			},
 		);
 	};
+
+	if (!chatConversation || !user)
+		return <Error title="Conversation not found" />;
+
+	if (isChatConversationLoading) {
+		return <Loading message="Loading chat conversation..." />;
+	}
 
 	return (
 		<KeyboardAvoidingView
 			className="flex-1 bg-white"
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			<SafeAreaView className="flex-1" edges={["bottom", "top"]}>
+			<SafeAreaView className="flex-1" edges={["top"]}>
+				<Header
+					showBack
+					title={`Support from ${supportMode === "human" ? supportMode + " agent" : supportMode} `}
+				/>
+				{socket && (
+					<ChatModeControls
+						socket={socket}
+						conversationId={conversationId}
+						isAdmin={isAdmin}
+						userId={user.id}
+						initialSupportMode={chatConversation.supportMode}
+						initialAssignedAdminId={chatConversation.assignedAdminId}
+					/>
+				)}
 				<FlatList
 					refreshing={isFetching}
 					onRefresh={refetch}
@@ -166,11 +267,16 @@ const ChatScreen = ({ conversationId }: ChatScreenProps) => {
 					keyExtractor={(item) => item._id}
 					renderItem={({ item }) => {
 						const isMine = item.senderId === user?.id;
+						const ai = item.senderRole === "ai";
 
 						return (
 							<View
 								className={`mb-2 max-w-[80%] rounded-xl p-3 ${
-									isMine ? "self-end bg-black" : "self-start bg-gray-100"
+									isMine
+										? "self-end bg-black"
+										: ai
+											? "self-start bg-blue-100"
+											: "self-start bg-gray-100"
 								}`}
 							>
 								<Text className={isMine ? "text-white" : "text-black"}>
@@ -180,11 +286,19 @@ const ChatScreen = ({ conversationId }: ChatScreenProps) => {
 						);
 					}}
 				/>
+				{isOtherTyping && typingLabel && (
+					<Text className="text-gray-500 text-xs px-4 py-2 italic">
+						{typingLabel}
+					</Text>
+				)}
 				{/* Input */}
-				<View className="flex-row mb-5items-center gap-2 border-t border-gray-200 p-3">
+				<View className="flex-row mb-5 items-center gap-2 border-t border-gray-200 p-3">
 					<TextInput
 						value={messageText}
-						onChangeText={setMessageText}
+						onChangeText={(text) => {
+							setMessageText(text);
+							notifyTyping();
+						}}
 						placeholder="Type a message..."
 						className="flex-1 rounded-full bg-gray-100 px-4 py-3"
 						multiline

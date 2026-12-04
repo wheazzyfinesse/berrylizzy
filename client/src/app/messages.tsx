@@ -14,7 +14,6 @@ import {
 	useDeleteContactMessageMutation,
 } from "@/redux/features/apis/contactMessageApi";
 import {
-	ContactMessageRequest,
 	ContactMessageResponse,
 	ContactMessageStatus,
 } from "@/constants/types";

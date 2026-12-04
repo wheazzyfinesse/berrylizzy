@@ -4,12 +4,15 @@ import { useRouter } from "expo-router";
 import { useGetOrCreateChatConversationMutation } from "@/redux/features/apis/chatApi";
 import Header from "@/components/Header";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useUser } from "@clerk/expo";
 
 const Index = () => {
+	const { user } = useUser();
 	const router = useRouter();
 	const [conversationId, setConversationId] = useState<string | null>(null);
 	const [getOrCreateChatConversation, { isLoading, isError }] =
 		useGetOrCreateChatConversationMutation();
+	const isAdmin = user?.publicMetadata?.role === "admin";
 
 	useEffect(() => {
 		let active = true;
@@ -30,12 +33,21 @@ const Index = () => {
 
 	const startChat = () => {
 		if (!conversationId) return;
-		router.push({
+		if (isAdmin) {
+			router.replace("/admin/chat");
+		}
+		router.replace({
 			pathname: "/chat/[conversationId]",
 			params: { conversationId },
 		});
 	};
+	if (!user) {
+		router.replace("/sign-in");
+	}
 
+	if (isAdmin) {
+		router.replace("/admin/chat");
+	}
 	return (
 		<SafeAreaView className="flex-1">
 			<Header showBack title="Contact Customer support" />

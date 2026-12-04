@@ -21,6 +21,9 @@ export const chatApi = baseApi.injectEndpoints({
 			query: () => `chat/conversations`,
 			providesTags: [{ type: "Chat", id: "list" }],
 		}),
+		getChatConversationById: builder.query<ChatConversation, string>({
+			query: (conversationId) => `/chat/conversations/${conversationId}`,
+		}),
 	}),
 });
 
@@ -28,4 +31,5 @@ export const {
 	useGetChatConversationsQuery,
 	useGetChatHistoryQuery,
 	useGetOrCreateChatConversationMutation,
+	useGetChatConversationByIdQuery,
 } = chatApi;

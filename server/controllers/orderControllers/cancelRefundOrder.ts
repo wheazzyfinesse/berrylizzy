@@ -4,8 +4,8 @@ import { Types } from "mongoose";
 import Order from "../../models/orders.js";
 import restockPaidOrderOnce from "./restockPaidOrderOnce.js";
 import releaseStock from "./releaseStock.js";
-import verifyPaystackRefund from "../paystack/verifyPaystackRefund.js";
-import refundPaystackPayment from "../paystack/refundPaystackPayment.js";
+import verifyPaystackRefund from "../paystackController/verifyPaystackRefund.js";
+import refundPaystackPayment from "../paystackController/refundPaystackPayment.js";
 
 const cancelRefundOrder = async (req: Request, res: Response) => {
 	const orderId = req.params.id;

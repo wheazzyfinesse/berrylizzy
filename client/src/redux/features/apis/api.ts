@@ -8,7 +8,7 @@ import {
 import { delay, mockDb } from "@/redux/lib/mockdb";
 import { dummyOrders } from "@/constants/dummyData";
 import { getClerkInstance } from "@clerk/expo";
-import { API_URL } from "@/constants/types/api";
+import { API_URL } from "@/constants/types";
 
 export const USE_DUMMY = false;
 

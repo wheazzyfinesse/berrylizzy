@@ -34,8 +34,10 @@ export interface EntityIdParams {
 	id: ID;
 }
 
-export const API_URL = Platform.select({
-	android: process.env.EXPO_PUBLIC_API_URL_ANDROID,
-	ios: process.env.EXPO_PUBLIC_API_URL_IOS,
-	default: process.env.DEFAULT_API_URL,
-});
+export const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+// export const API_URL = Platform.select({
+// 	android: process.env.EXPO_PUBLIC_API_URL_ANDROID,
+// 	ios: process.env.EXPO_PUBLIC_API_URL_IOS,
+// 	default: process.env.DEFAULT_API_URL,
+// });

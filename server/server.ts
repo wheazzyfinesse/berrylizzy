@@ -16,6 +16,7 @@ import { Server } from "socket.io";
 import chatRouter from "./routes/chatRoutes.js";
 import authenticateSocketUser from "./middleware/authenticateSocketUser.js";
 import { registerChatHandlers } from "./controllers/socketController.ts/registerChatHandlers.js";
+import { generateAIResponse } from "./controllers/openaiController/generateAIResponse.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;

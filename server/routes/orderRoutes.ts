@@ -9,7 +9,7 @@ import cancelRefundOrder from "../controllers/orderControllers/cancelRefundOrder
 import { retryOrderPayment } from "../controllers/orderControllers/retryOrderPayment.js";
 import updateOrder from "../controllers/orderControllers/updateOrder.js";
 import deleteOrder from "../controllers/orderControllers/deleteOrder.js";
-import { paystackCancel } from "../controllers/paystack/paystackCancel.js";
+import { paystackCancel } from "../controllers/paystackController/paystackCancel.js";
 
 const OrderRouter = express.Router();
 

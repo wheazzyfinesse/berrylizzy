@@ -1,9 +1,9 @@
 import express from "express";
-import releaseCronJobs from "../controllers/others/releaseCronJobs.js";
+import releaseCronJobs from "../controllers/otherControllers/releaseCronJobs.js";
 import { authorize, getMe, protect } from "../middleware/auth.js";
-import getDashboardStats from "../controllers/admin/getDashboardStats.js";
-import { clerkWebhook } from "../controllers/webhooks/clerkWebhook.js";
-import { paystackWebhook } from "../controllers/webhooks/paystackWebhook.js";
+import getDashboardStats from "../controllers/adminControllers/getDashboardStats.js";
+import { clerkWebhook } from "../controllers/webhookController/clerkWebhook.js";
+import { paystackWebhook } from "../controllers/webhookController/paystackWebhook.js";
 
 const otherRouter = express.Router();
 

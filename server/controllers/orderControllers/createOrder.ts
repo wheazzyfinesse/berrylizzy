@@ -5,7 +5,7 @@ import Order from "../../models/orders.js";
 import releaseExpiredOrderReservations from "./releaseExpiredOrderReservations.js";
 import Product from "../../models/products.js";
 import releaseStock from "./releaseStock.js";
-import initializePaystackPayment from "../paystack/initializePaystackPayment.js";
+import initializePaystackPayment from "../paystackController/initializePaystackPayment.js";
 import { randomUUID } from "node:crypto";
 
 const RESERVATION_MINUTES = 30;

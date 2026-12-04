@@ -1,11 +1,11 @@
 import type { Request, Response } from "express";
 import Order from "../../models/orders.js";
-import getRefundStatus from "../paystack/getRefundStatus.js";
+import getRefundStatus from "../paystackController/getRefundStatus.js";
 import {
 	verifyCurrentSignature,
 	verifyLegacySignature,
-} from "../paystack/paystackWebhookUtils.js";
-import type { PaystackRefundEvent } from "../paystack/paystackTypes.js";
+} from "../paystackController/paystackWebhookUtils.js";
+import type { PaystackRefundEvent } from "../paystackController/paystackTypes.js";
 
 export const paystackWebhook = async (req: Request, res: Response) => {
 	const rawBody = req.body;

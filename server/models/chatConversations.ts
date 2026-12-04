@@ -1,10 +1,12 @@
 import mongoose, { Schema, Types } from "mongoose";
 
 export type ChatConversationStatus = "open" | "closed";
+export type SupportMode = "ai" | "human";
 
 export interface ChatConversation {
 	customerId: string;
-	assignedAdminId?: string;
+	assignedAdminId?: string | null | undefined;
+	supportMode: SupportMode;
 	status: ChatConversationStatus;
 	lastMessage?: string;
 	lastMessageAt?: Date;
@@ -19,9 +21,14 @@ const ChatConversationSchema = new Schema<ChatConversation>(
 			required: true,
 			index: true,
 		},
-
+		supportMode: {
+			type: String,
+			enum: ["ai", "human"],
+			default: "ai",
+		},
 		assignedAdminId: {
 			type: String,
+			default: null,
 		},
 
 		status: {

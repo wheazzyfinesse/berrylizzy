@@ -1,6 +1,6 @@
 import { ID } from "./common";
 
-export type SenderRole = "user" | "admin";
+export type SenderRole = "user" | "admin" | "ai";
 
 export interface ChatConversationId {
 	_id: ID;
@@ -23,6 +23,7 @@ export interface ChatConversation {
 	customerId: string;
 	assignedAdminId?: string;
 	status: ConversationStatus;
+	supportMode: supportMode;
 	lastMessage?: string;
 	lastMessageAt?: string;
 	unreadForCustomer: number;
@@ -36,3 +37,9 @@ export type MessageAck = {
 	message?: string;
 	data?: ChatHisory;
 };
+export type UpdateMode = {
+	success: boolean;
+	supportMode: supportMode;
+};
+
+export type supportMode = "ai" | "human";

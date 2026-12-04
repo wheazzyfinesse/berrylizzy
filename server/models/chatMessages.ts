@@ -1,6 +1,7 @@
 import mongoose, { Schema, Types } from "mongoose";
 
-export type SenderRole = "user" | "admin";
+export type SenderRole = "ai" | "user" | "admin";
+export type supportMode = "ai" | "human";
 
 export interface IChatMessage {
 	_id: string;
@@ -9,28 +10,23 @@ export interface IChatMessage {
 	senderRole: SenderRole;
 	text: string;
 	readAt: Date;
+	supportMode: supportMode;
 	createdAt: Date;
 	updatedAt: Date;
 }
-
-export type ChatMessageResponse = {
-	_id: string;
-	conversationId: string;
-	senderId: string;
-	senderRole: SenderRole;
-	text: string;
-	readAt?: string | null;
-	createdAt: string;
-	updatedAt: string;
-};
 
 const ChatMessageSchema = new Schema<IChatMessage>(
 	{
 		conversationId: {
 			type: Schema.Types.ObjectId,
-			ref: "Conversation",
+			ref: "ChatConversation",
 			required: true,
 			index: true,
+		},
+		supportMode: {
+			type: String,
+			enum: ["ai", "human"],
+			default: "ai",
 		},
 
 		senderId: {
@@ -40,7 +36,7 @@ const ChatMessageSchema = new Schema<IChatMessage>(
 
 		senderRole: {
 			type: String,
-			enum: ["user", "admin"],
+			enum: ["ai", "user", "admin"],
 			required: true,
 		},
 

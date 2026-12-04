@@ -13,8 +13,6 @@ export const useChatCache = (conversationId: string) => {
 					"getChatHistory",
 					conversationId,
 					(draft) => {
-						console.log("Cache exists. Current messages:", draft.length);
-
 						const exists = draft.some((item) => item._id === message._id);
 
 						if (!exists) {
